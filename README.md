@@ -111,6 +111,20 @@ export const APP_ID = '2D7B4CDB-932F-4082-9B09-A1153792DC8D';
 
 If you would like to try the sample app specifically fit to your usage, you can do so by replacing the default sample app ID with yours, which you can obtain by creating your [Sendbird application from the dashboard](https://dashboard.sendbird.com/).
 
+#### Allow the sample to connect
+New Sendbird applications block the following by default. This sample needs them, so turn them on in a **test application**.
+
+In the [Sendbird Dashboard](https://dashboard.sendbird.com), select your application, go to **Settings > Application > Security**, and change:
+
+1. **Access token permission**: select **Read & Write**, so the sample can log in with only a user ID.
+2. **Access control list**: turn on **Allow retrieving user list**, so the sample can show users to invite.
+
+Select **Save** in each section.
+
+A user who has been issued a token always needs it, so log in with a user ID that has none.
+
+> **Warning**: With these settings, anyone who has your application ID can log in as any user who has no token, and can list your users. Don't use them in production. Select **Deny login**, turn off **Allow retrieving user list**, and authenticate users with a token.
+
 <br />
 
 > **Note** Update Chat SDK version of sample app <br/>

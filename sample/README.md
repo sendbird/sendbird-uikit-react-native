@@ -46,6 +46,8 @@ export const APP_ID = '2D7B4CDB-932F-4082-9B09-A1153792DC8D';
 
 If you would like to try the sample app specifically fit to your usage, you can do so by replacing the default sample app ID with yours, which you can obtain by creating your [Sendbird application from the dashboard](https://dashboard.sendbird.com/).
 
+Then [allow the sample to connect](../README.md#allow-the-sample-to-connect) to your application.
+
 ### Trouble shooting
 
 - Could not connect to development server on Android device
