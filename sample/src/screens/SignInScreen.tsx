@@ -1,39 +1,25 @@
 import React, { useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 
-import { SessionHandler } from '@sendbird/chat';
-import { useConnection, useSendbirdChat } from '@sendbird/uikit-react-native';
-import { Button, Text, TextInput, useUIKitTheme } from '@sendbird/uikit-react-native-foundation';
+import { useConnection } from '@sendbird/uikit-react-native';
+import { Button, Text, TextInput, useAlert, useUIKitTheme } from '@sendbird/uikit-react-native-foundation';
 
 import Versions from '../components/Versions';
-import { SendbirdAPI } from '../factory';
 import { useAppAuth } from '../libs/authentication';
 
 const SignInScreen = () => {
   const [userId, setUserId] = useState('');
   const [nickname, setNickname] = useState('');
+  const [accessToken, setAccessToken] = useState('');
+  const [connecting, setConnecting] = useState(false);
 
-  const { sdk } = useSendbirdChat();
   const { connect } = useConnection();
+  const { alert } = useAlert();
 
-  const connectWith = async (userId: string, nickname?: string, useSessionToken = false) => {
-    if (useSessionToken) {
-      const sessionHandler = new SessionHandler();
-      sessionHandler.onSessionTokenRequired = (onSuccess, onFail) => {
-        SendbirdAPI.getSessionToken(userId)
-          .then(({ token }) => onSuccess(token))
-          .catch(onFail);
-      };
-      sdk.setSessionHandler(sessionHandler);
-
-      const data = await SendbirdAPI.getSessionToken(userId);
-      await connect(userId, { nickname, accessToken: data.token });
-    } else {
-      await connect(userId, { nickname });
-    }
-  };
-
-  const { loading, signIn } = useAppAuth((user) => connectWith(user.userId, user.nickname));
+  const { loading, signIn } = useAppAuth((user) => {
+    setUserId(user.userId);
+    setNickname(user.nickname ?? '');
+  });
   const { colors } = useUIKitTheme();
 
   if (loading) return null;
@@ -49,6 +35,15 @@ const SignInScreen = () => {
         style={[styles.input, { backgroundColor: colors.onBackground04, marginBottom: 12 }]}
       />
       <TextInput
+        placeholder={'Access token'}
+        value={accessToken}
+        onChangeText={setAccessToken}
+        secureTextEntry
+        autoCapitalize={'none'}
+        autoCorrect={false}
+        style={[styles.input, { backgroundColor: colors.onBackground04, marginBottom: 12 }]}
+      />
+      <TextInput
         placeholder={'Nickname'}
         value={nickname}
         onChangeText={setNickname}
@@ -57,10 +52,25 @@ const SignInScreen = () => {
       <Button
         style={styles.btn}
         variant={'contained'}
+        disabled={connecting}
         onPress={async () => {
-          if (userId) {
-            await signIn({ userId, nickname });
-            await connectWith(userId, nickname);
+          const credential = { userId: userId.trim(), nickname: nickname.trim() };
+          const token = accessToken.trim();
+          if (!credential.userId || !token) {
+            alert({ title: 'Cannot sign in', message: 'Enter a user ID and an access token.' });
+            return;
+          }
+
+          setConnecting(true);
+          try {
+            // The access token stays only in memory. Don't store it on the device.
+            await connect(credential.userId, { nickname: credential.nickname, accessToken: token });
+            // If this fails, the user is still signed in. Only the user ID and nickname filled in next time may be out of date.
+            await signIn(credential).catch(() => undefined);
+          } catch (e) {
+            alert({ title: 'Cannot sign in', message: e instanceof Error ? e.message : 'Please try again.' });
+          } finally {
+            setConnecting(false);
           }
         }}
       >
