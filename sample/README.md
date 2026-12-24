@@ -41,12 +41,12 @@ yarn ios
 Create a file to `sample/src/env.ts` and write the code below to the file you created.
 
 ```ts
-export const APP_ID = '2D7B4CDB-932F-4082-9B09-A1153792DC8D';
+export const APP_ID = 'YOUR_APP_ID';
 ```
 
-If you would like to try the sample app specifically fit to your usage, you can do so by replacing the default sample app ID with yours, which you can obtain by creating your [Sendbird application from the dashboard](https://dashboard.sendbird.com/).
+Replace `YOUR_APP_ID` with your application ID, which you can obtain by creating your [Sendbird application from the dashboard](https://dashboard.sendbird.com/).
 
-Then [allow the sample to connect](../README.md#allow-the-sample-to-connect) to your application.
+Then [create test users and access tokens](../README.md#create-test-users-and-access-tokens) to log in with.
 
 ### Trouble shooting
 

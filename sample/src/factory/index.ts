@@ -22,8 +22,6 @@ import {
 } from '@sendbird/uikit-react-native';
 import { Logger, SendbirdChatSDK } from '@sendbird/uikit-utils';
 
-import { APP_ID } from '../env';
-
 let AppSendbirdSDK: SendbirdChatSDK;
 export const GetSendbirdSDK = () => AppSendbirdSDK;
 export const SetSendbirdSDK = (sdk: SendbirdChatSDK) => (AppSendbirdSDK = sdk);
@@ -60,32 +58,6 @@ export const platformServices: SendbirdUIKitContainerProps['platformServices'] =
 // StatusBar.setTranslucent was removed in RN 0.87; Android runs edge-to-edge (edgeToEdgeEnabled=true),
 // so the status bar is always translucent.
 export const GetTranslucent = (state = true) => state;
-
-const createSendbirdAPI = (appId: string, apiToken: string) => {
-  const MIN = 60 * 1000;
-  const endpoint = (path: string) => `https://api-${appId}.sendbird.com/v3${path}`;
-  const getHeaders = (headers?: object) => ({ 'Api-Token': apiToken, ...headers });
-
-  return {
-    getSessionToken(
-      userId: string,
-      expires_at = Date.now() + 10 * MIN,
-    ): Promise<{ user_id: string; token: string; expires_at: number }> {
-      return fetch(endpoint(`/users/${userId}/token`), {
-        method: 'post',
-        headers: getHeaders(),
-        body: JSON.stringify({ expires_at }),
-      }).then((res) => res.json());
-    },
-  };
-};
-
-/**
- * API_TOKEN - {@link https://sendbird.com/docs/chat/v3/platform-api/prepare-to-use-api#2-authentication}
- * This is sample code for testing or example.
- * We recommend higher that you use sendbird platform api on your server instead of the client side.
- * */
-export const SendbirdAPI = createSendbirdAPI(APP_ID, 'API_TOKEN');
 
 if (__DEV__) {
   const PromiseLogger = Logger.create('debug');

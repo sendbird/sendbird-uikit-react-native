@@ -1,12 +1,12 @@
 import React from 'react';
 
 import { createGroupChannelCreateFragment } from '@sendbird/uikit-react-native';
-import type { SendbirdUser } from '@sendbird/uikit-utils';
 
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { Routes } from '../../../libs/navigation';
+import { TestUser, createTestUserQuery } from '../../../libs/testUsers';
 
-const GroupChannelCreateFragment = createGroupChannelCreateFragment<SendbirdUser>();
+const GroupChannelCreateFragment = createGroupChannelCreateFragment<TestUser>();
 
 const GroupChannelCreateScreen = () => {
   const { navigation, params } = useAppNavigation<Routes.GroupChannelCreate>();
@@ -14,6 +14,7 @@ const GroupChannelCreateScreen = () => {
   return (
     <GroupChannelCreateFragment
       channelType={params.channelType}
+      queryCreator={createTestUserQuery}
       onBeforeCreateChannel={(channelParams) => {
         // Customize channel params before create
         return channelParams;
